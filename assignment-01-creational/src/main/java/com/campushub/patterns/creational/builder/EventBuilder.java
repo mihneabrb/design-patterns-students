@@ -75,6 +75,15 @@ public final class EventBuilder {
             cleanLocation = location.strip();
         }
         if (cleanLocation.length() > 150) throw CampusException.invalid("location", "please keep it under 150 characters.");
+
+        String cleanDescription;
+        if (description == null || description.isBlank()) {
+            cleanDescription = "";
+        } else {
+            cleanDescription = description.strip();
+        }
+
+        if (cleanDescription.length() > 1000) throw CampusException.invalid("description", "description too long");
         throw CampusException.incomplete("A1-BU-01");
     }
 }
