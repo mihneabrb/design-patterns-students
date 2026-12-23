@@ -49,6 +49,24 @@ public final class EventBuilder {
         // Keep required fields required and apply the documented currency, location and tag defaults.
         // Criteria: validate non-HTTP callers too, and make earlier configurations immune to later
         // changes to the builder or input collection. Why should validation happen at the boundary?
+        if (type == null) throw CampusException.invalid("type", "Choose an event type.");
+        if (format == null) throw CampusException.invalid("format", "Choose an event format.");
+        if (startsAt == null) throw CampusException.invalid("startsAt", "Choose an event date.");
+
+        if (title == null || title.isBlank()) throw CampusException.invalid("title", "Please enter a title");
+        String cleanTitle = title.strip();
+        if (cleanTitle.length() > 120) throw CampusException.invalid("title", "Title is too long, please keep it under 120 characters.");
+        if (organizer == null || organizer.isBlank()) throw CampusException.invalid("organizer", "Please enter an organizer");
+        String cleanOrganizer = organizer.strip();
+        if (cleanOrganizer.length() > 100) throw CampusException.invalid("organizer", "Please keep it under 100 characters");
+
+        if (capacity < 1 || capacity > 10000) throw CampusException.invalid("capacity", "The maximum capacity is 10000.");
+
+        BigDecimal cleanPrice = (basePrice == null) ? new BigDecimal("0.00") : basePrice;
+        if (cleanPrice.signum() < 0) throw CampusException.invalid("basePrice", "The price can't be negative.");
+        if (cleanPrice.compareTo(new BigDecimal("99999999.99")) > 0) throw CampusException.invalid("basePrice", "Price too high.");
+        if (cleanPrice.scale() > 2) throw CampusException.invalid("basePrice", "At most two decimals.");
+        cleanPrice = cleanPrice.setScale(2);
         throw CampusException.incomplete("A1-BU-01");
     }
 }
