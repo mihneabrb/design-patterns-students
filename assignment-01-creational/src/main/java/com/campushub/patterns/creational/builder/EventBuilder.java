@@ -4,8 +4,10 @@ import com.campushub.domain.EventConfig;
 import com.campushub.domain.EventFormat;
 import com.campushub.domain.EventType;
 import com.campushub.exception.CampusException;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 public final class EventBuilder {
@@ -30,12 +32,24 @@ public final class EventBuilder {
         this.capacity = capacity;
     }
 
-    public EventBuilder price(BigDecimal value) { basePrice = value; return this; }
-    public EventBuilder location(String value) { location = value; return this; }
-    public EventBuilder description(String value) { description = value; return this; }
+    public EventBuilder price(BigDecimal value) {
+        basePrice = value;
+        return this;
+    }
+
+    public EventBuilder location(String value) {
+        location = value;
+        return this;
+    }
+
+    public EventBuilder description(String value) {
+        description = value;
+        return this;
+    }
+
     public EventBuilder tags(List<String> value) {
         // Snapshot the incoming collection as part of A1-BU-01.
-        tags = value;
+        tags = value == null ? new ArrayList<>() : List.copyOf(value);
         return this;
     }
 
@@ -55,16 +69,21 @@ public final class EventBuilder {
 
         if (title == null || title.isBlank()) throw CampusException.invalid("title", "Please enter a title");
         String cleanTitle = title.strip();
-        if (cleanTitle.length() > 120) throw CampusException.invalid("title", "Title is too long, please keep it under 120 characters.");
-        if (organizer == null || organizer.isBlank()) throw CampusException.invalid("organizer", "Please enter an organizer");
+        if (cleanTitle.length() > 120)
+            throw CampusException.invalid("title", "Title is too long, please keep it under 120 characters.");
+        if (organizer == null || organizer.isBlank())
+            throw CampusException.invalid("organizer", "Please enter an organizer");
         String cleanOrganizer = organizer.strip();
-        if (cleanOrganizer.length() > 100) throw CampusException.invalid("organizer", "Please keep it under 100 characters");
+        if (cleanOrganizer.length() > 100)
+            throw CampusException.invalid("organizer", "Please keep it under 100 characters");
 
-        if (capacity < 1 || capacity > 10000) throw CampusException.invalid("capacity", "The maximum capacity is 10000.");
+        if (capacity < 1 || capacity > 10000)
+            throw CampusException.invalid("capacity", "The maximum capacity is 10000.");
 
         BigDecimal cleanPrice = (basePrice == null) ? new BigDecimal("0.00") : basePrice;
         if (cleanPrice.signum() < 0) throw CampusException.invalid("basePrice", "The price can't be negative.");
-        if (cleanPrice.compareTo(new BigDecimal("99999999.99")) > 0) throw CampusException.invalid("basePrice", "Price too high.");
+        if (cleanPrice.compareTo(new BigDecimal("99999999.99")) > 0)
+            throw CampusException.invalid("basePrice", "Price too high.");
         if (cleanPrice.scale() > 2) throw CampusException.invalid("basePrice", "At most two decimals.");
         cleanPrice = cleanPrice.setScale(2);
 
@@ -74,7 +93,8 @@ public final class EventBuilder {
         } else {
             cleanLocation = location.strip();
         }
-        if (cleanLocation.length() > 150) throw CampusException.invalid("location", "please keep it under 150 characters.");
+        if (cleanLocation.length() > 150)
+            throw CampusException.invalid("location", "Please keep it under 150 characters.");
 
         String cleanDescription;
         if (description == null || description.isBlank()) {
@@ -83,7 +103,18 @@ public final class EventBuilder {
             cleanDescription = description.strip();
         }
 
+        List<String> cleanTags = new ArrayList<>();
+        if (tags != null) {
+            for (String t : tags) {
+                String clean = t.strip();
+                if (clean.isEmpty()) continue;
+                if (clean.length() > 32) throw CampusException.invalid("tags", "please keep it under 32 characters.");
+                if (!cleanTags.contains(clean)) cleanTags.add(clean);
+            }
+        }
+        if (cleanTags.size() > 8) throw CampusException.invalid("tags", "Please keep it under 8 tags.");
+
         if (cleanDescription.length() > 1000) throw CampusException.invalid("description", "description too long");
-        throw CampusException.incomplete("A1-BU-01");
+        return new EventConfig(type, format, cleanTitle, cleanOrganizer, startsAt, capacity, cleanPrice, cleanLocation, cleanDescription, cleanTags);
     }
 }
