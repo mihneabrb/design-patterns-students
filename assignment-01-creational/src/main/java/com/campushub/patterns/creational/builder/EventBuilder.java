@@ -67,6 +67,14 @@ public final class EventBuilder {
         if (cleanPrice.compareTo(new BigDecimal("99999999.99")) > 0) throw CampusException.invalid("basePrice", "Price too high.");
         if (cleanPrice.scale() > 2) throw CampusException.invalid("basePrice", "At most two decimals.");
         cleanPrice = cleanPrice.setScale(2);
+
+        String cleanLocation;
+        if (location == null || location.isBlank()) {
+            cleanLocation = (format == EventFormat.ONLINE) ? "Virtual campus" : "Main campus";
+        } else {
+            cleanLocation = location.strip();
+        }
+        if (cleanLocation.length() > 150) throw CampusException.invalid("location", "please keep it under 150 characters.");
         throw CampusException.incomplete("A1-BU-01");
     }
 }
