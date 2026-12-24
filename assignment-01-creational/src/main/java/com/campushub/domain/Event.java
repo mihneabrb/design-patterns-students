@@ -110,6 +110,23 @@ public class Event implements EventPrototype {
         // TODO [A1-PR-01] Duplicate this edition as a new scheduled event with independent mutable data.
         // Keep all configuration except the requested title; identity belongs to the new database row.
         // Criteria: editing the copy's tags leaves the original unchanged. Contrast with a shallow clone.
-        throw CampusException.incomplete("A1-PR-01");
+
+        Event copy = new Event();
+        copy.title = newTitle;
+        copy.organizer = organizer;
+        copy.type = type;
+        copy.format = format;
+        copy.startsAt = startsAt;
+        copy.capacity = capacity;
+        copy.basePrice = basePrice;
+        copy.location = location;
+        copy.description = description;
+        copy.track = track;
+        copy.venueResource = venueResource;
+        copy.attendanceResource = attendanceResource;
+        copy.materialsResource = materialsResource;
+        copy.tags.addAll(tags);
+
+        return copy;
     }
 }
