@@ -1,7 +1,7 @@
 package com.campushub.patterns.structural.adapter;
 
 import com.campushub.domain.Channel;
-import com.campushub.exception.CampusException;
+import com.campushub.patterns.structural.adapter.SimulatedEmailProvider.EmailDraft;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -24,6 +24,8 @@ public class EmailAdapter implements NotificationPort {
         // TODO [A2-AD-01] Translate CampusHub's notice into the email provider's API.
         // Preserve the subject, body and inbox and return the provider reference through the port.
         // The vendor types must not escape this adapter. What would change if we replaced the provider?
-        throw CampusException.incomplete("A2-AD-01");
+
+        var ticket = provider.submit(new EmailDraft(notice.email(), notice.subject(), notice.body()));
+        return new DeliveryReceipt(channel(), ticket.messageId());
     }
 }
