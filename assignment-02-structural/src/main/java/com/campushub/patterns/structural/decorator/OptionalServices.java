@@ -1,7 +1,6 @@
 package com.campushub.patterns.structural.decorator;
 
 import com.campushub.domain.AddOn;
-import com.campushub.exception.CampusException;
 import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 import java.util.Set;
@@ -20,6 +19,20 @@ public class OptionalServices {
         // and description lines; it doesn't need to know about other add-ons or combinations.
         // Criteria: empty selection keeps the base; any combination adds each service exactly once.
         // Reflection: what cost would a subclass per combination introduce?
-        throw CampusException.incomplete("A2-DE-01");
+        BookingPrice price = new BaseBookingPrice(base);
+
+        for (AddOn addOn : AddOn.values()) {
+            if (selected.contains(addOn)) price = wrap(price, addOn);
+        }
+        return price;
     }
+
+    private static BookingPrice wrap(BookingPrice price, AddOn addOn) {
+        return switch (addOn) {
+            case CERTIFICATE -> new CertificateDecorator(price);
+            case CATERING -> new CateringDecorator(price);
+            case MATERIALS ->  new MaterialsDecorator(price);
+        };
+    }
+
 }
